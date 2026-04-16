@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SafeRoute AI — Navigate Smarter. Live Safer.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030712;--bg2:#0d1117;--bg3:#111827;--bg4:#1a2234;
+  --red:#ef4444;--red2:#dc2626;--red-glow:rgba(239,68,68,0.15);
+  --yellow:#eab308;--yellow2:#ca8a04;--yellow-glow:rgba(234,179,8,0.15);
+  --green:#22c55e;--green2:#16a34a;--green-glow:rgba(34,197,94,0.15);
+  --blue:#3b82f6;--blue2:#2563eb;
+  --cyan:#06b6d4;--purple:#8b5cf6;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --font-display:'Orbitron',sans-serif;--font-body:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--red);border-radius:2px}
+
+/* ─── LAYOUT ─── */
+.page{display:none;min-height:100vh;animation:fadeIn .35s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── NAVBAR ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(3,7,18,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--red);letter-spacing:1px;cursor:pointer;user-select:none}
+.nav-logo span{color:var(--text)}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:0.85rem;font-weight:500;letter-spacing:.5px;cursor:pointer;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-btn{background:var(--red);color:#fff;border:none;padding:.45rem 1.1rem;border-radius:6px;font-family:var(--font-body);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.nav-btn:hover{background:var(--red2);transform:translateY(-1px)}
+.nav-user{display:flex;align-items:center;gap:.75rem}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;cursor:pointer;transition:transform .2s}
+.user-avatar:hover{transform:scale(1.1)}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:60px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(239,68,68,0.08) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 20% 80%,rgba(139,92,246,0.06) 0%,transparent 60%)}
+.grid-lines{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:60px 60px}
+.hero-content{text-align:center;position:relative;z-index:1;max-width:800px;padding:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:20px;padding:.35rem 1rem;font-size:.78rem;font-weight:600;color:var(--red);letter-spacing:1px;margin-bottom:2rem;animation:pulse-badge 3s ease infinite}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.2)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:dot-pulse 1.5s ease infinite}
+@keyframes dot-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.1;margin-bottom:1rem;letter-spacing:-1px}
+.hero-title .line1{display:block;color:var(--text)}
+.hero-title .line2{display:block;background:linear-gradient(135deg,var(--red),var(--yellow),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-tagline{font-size:.9rem;color:var(--text2);margin-bottom:.75rem;font-weight:400;letter-spacing:2px;text-transform:uppercase}
+.hero-sub{font-size:1.05rem;color:var(--text3);margin-bottom:2.5rem;max-width:550px;margin-left:auto;margin-right:auto;line-height:1.7}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;padding:.85rem 2.2rem;border-radius:8px;font-family:var(--font-body);font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;letter-spacing:.5px;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);opacity:0;transition:opacity .3s}
+.btn-primary:hover::before{opacity:1}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(239,68,68,0.3)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);padding:.85rem 2.2rem;border-radius:8px;font-family:var(--font-body);font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s}
+.btn-outline:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:3rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--red)}
+.stat-label{font-size:.78rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:.2rem}
+
+/* ─── FEATURES ─── */
+.section{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.section-title{font-family:var(--font-display);font-size:1.6rem;font-weight:700;text-align:center;margin-bottom:.5rem;letter-spacing:1px}
+.section-sub{text-align:center;color:var(--text3);margin-bottom:3rem;font-size:.95rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;position:relative;overflow:hidden;transition:all .3s;cursor:default}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--red));opacity:0;transition:opacity .3s}
+.feature-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.25rem;background:var(--icon-bg,rgba(239,68,68,0.1))}
+.feature-title{font-weight:700;font-size:1.05rem;margin-bottom:.5rem}
+.feature-desc{color:var(--text3);font-size:.9rem;line-height:1.6}
+
+/* ─── AUTH ─── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 1rem 2rem;background:var(--bg);position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 80% 50%,rgba(139,92,246,0.08),transparent)}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:100%;max-width:480px;position:relative;z-index:1}
+.auth-logo{font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--red);text-align:center;margin-bottom:.5rem;letter-spacing:1px}
+.auth-title{font-size:1.4rem;font-weight:700;text-align:center;margin-bottom:.25rem}
+.auth-sub{color:var(--text3);font-size:.88rem;text-align:center;margin-bottom:2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:.4rem;letter-spacing:.5px;text-transform:uppercase}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;color:var(--text);font-family:var(--font-body);font-size:.9rem;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--red)}
+.form-input::placeholder{color:var(--text3)}
+.form-section-label{font-size:.7rem;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin:1.25rem 0 .75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.auth-submit{width:100%;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;padding:.85rem;border-radius:8px;font-family:var(--font-body);font-size:1rem;font-weight:700;cursor:pointer;margin-top:1.25rem;letter-spacing:.5px;transition:all .3s}
+.auth-submit:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(239,68,68,0.3)}
+.auth-switch{text-align:center;margin-top:1.25rem;font-size:.88rem;color:var(--text3)}
+.auth-switch a{color:var(--red);cursor:pointer;font-weight:600;text-decoration:none}
+
+/* ─── DASHBOARD ─── */
+.dashboard{display:grid;grid-template-columns:320px 1fr;min-height:100vh;padding-top:60px}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem;overflow-y:auto;height:calc(100vh - 60px);position:sticky;top:60px}
+.sidebar-section{margin-bottom:1.75rem}
+.sidebar-label{font-size:.7rem;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:.75rem}
+.weather-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:.75rem}
+.weather-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.weather-icon{font-size:1.3rem}
+.weather-temp{font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--yellow)}
+.weather-desc{color:var(--text3);font-size:.82rem}
+.ai-alert{border-radius:8px;padding:.85rem 1rem;margin-bottom:.6rem;border-left:3px solid;font-size:.85rem;line-height:1.5}
+.ai-alert.warn{background:rgba(234,179,8,0.08);border-color:var(--yellow);color:#fbbf24}
+.ai-alert.safe{background:rgba(34,197,94,0.08);border-color:var(--green);color:#4ade80}
+.ai-alert.danger{background:rgba(239,68,68,0.08);border-color:var(--red);color:#f87171}
+.safety-score{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:center}
+.score-ring{width:80px;height:80px;border-radius:50%;border:3px solid var(--green);margin:0 auto .75rem;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(34,197,94,0.07)}
+.score-num{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--green)}
+.score-label{font-size:.65rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:.1rem}
+.score-title{font-size:.78rem;color:var(--text2);font-weight:600}
+.score-sub{font-size:.72rem;color:var(--text3);margin-top:.2rem}
+.map-area{position:relative;flex:1;overflow:hidden}
+.map-canvas{width:100%;height:calc(100vh - 60px);background:var(--bg3);position:relative;overflow:hidden}
+.map-svg-wrap{width:100%;height:100%;position:absolute;inset:0}
+.map-overlay{position:absolute;top:1.25rem;left:1.25rem;right:1.25rem;z-index:10;pointer-events:none}
+.map-overlay>*{pointer-events:all}
+.ride-card{background:rgba(13,17,23,0.92);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:12px;padding:1.25rem 1.5rem;max-width:320px}
+.ride-card-title{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.25rem;letter-spacing:.5px}
+.ride-card-sub{color:var(--text3);font-size:.82rem;margin-bottom:1rem}
+.btn-ride{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;padding:.75rem 1.5rem;border-radius:8px;font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;width:100%;letter-spacing:.5px;transition:all .3s}
+.btn-ride:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(34,197,94,0.3)}
+
+/* ─── RIDE FLOW ─── */
+.ride-flow{position:fixed;inset:0;z-index:2000;background:rgba(3,7,18,0.97);display:flex;align-items:center;justify-content:center;padding:1rem}
+.ride-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto}
+.ride-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ride-header-title{font-family:var(--font-display);font-size:1.1rem;font-weight:700;letter-spacing:.5px}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.close-btn:hover{border-color:var(--red);color:var(--red)}
+.ride-body{padding:1.5rem}
+.step-indicator{display:flex;gap:.5rem;margin-bottom:1.75rem}
+.step-dot{flex:1;height:3px;border-radius:2px;background:var(--border2);transition:background .3s}
+.step-dot.done{background:var(--green)}
+.step-dot.active{background:var(--red)}
+.dest-input-wrap{position:relative;margin-bottom:1.25rem}
+.dest-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1rem}
+.dest-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem .85rem 2.75rem;color:var(--text);font-family:var(--font-body);font-size:.95rem;outline:none;transition:border-color .2s}
+.dest-input:focus{border-color:var(--blue)}
+.analyze-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:.85rem;border-radius:10px;font-family:var(--font-body);font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .3s;margin-top:.5rem}
+.analyze-btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(59,130,246,0.3)}
+.analyzing{display:flex;align-items:center;justify-content:center;gap:.75rem;padding:2rem;color:var(--blue)}
+.spin{animation:spin 1s linear infinite;display:inline-block;font-size:1.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-thinking-bar{height:3px;background:var(--bg3);border-radius:2px;margin-top:1rem;overflow:hidden}
+.ai-thinking-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple),var(--blue));background-size:200%;animation:thinking-move 1.5s linear infinite}
+@keyframes thinking-move{0%{background-position:100%}100%{background-position:-100%}}
+
+/* ─── AI RESPONSE BOX ─── */
+.ai-response-box{background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);border-radius:12px;padding:1.25rem;margin:1.25rem 0;font-size:.9rem;line-height:1.7;color:var(--text2)}
+.ai-response-box .ai-label{font-size:.72rem;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.ai-response-box p{margin-bottom:.5rem}
+.ai-response-box p:last-child{margin-bottom:0}
+.typing-cursor{display:inline-block;width:2px;height:1em;background:var(--blue);margin-left:2px;animation:blink .7s step-end infinite;vertical-align:text-bottom}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ─── ROUTES ─── */
+.routes-grid{display:flex;flex-direction:column;gap:1rem}
+.route-card{border-radius:12px;border:2px solid;padding:1.25rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.route-card.safe{border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.05)}
+.route-card.safe:hover{border-color:var(--green);background:rgba(34,197,94,0.1)}
+.route-card.short{border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.05)}
+.route-card.short:hover{border-color:var(--blue);background:rgba(59,130,246,0.1)}
+.route-card.risky{border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.05)}
+.route-card.risky:hover{border-color:var(--red);background:rgba(239,68,68,0.1)}
+.route-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
+.route-label{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1rem}
+.route-badge{padding:.25rem .7rem;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.route-badge.safe{background:rgba(34,197,94,0.15);color:var(--green)}
+.route-badge.short{background:rgba(59,130,246,0.15);color:var(--blue)}
+.route-badge.risky{background:rgba(239,68,68,0.15);color:var(--red)}
+.route-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:.85rem}
+.route-stat{text-align:center;background:rgba(0,0,0,0.2);border-radius:8px;padding:.6rem .4rem}
+.route-stat-val{font-family:var(--font-display);font-size:1rem;font-weight:700}
+.route-stat-key{font-size:.7rem;color:var(--text3);margin-top:.1rem;letter-spacing:.5px;text-transform:uppercase}
+.route-ai{font-size:.82rem;color:var(--text3);line-height:1.5;padding:.7rem;background:rgba(0,0,0,0.2);border-radius:8px}
+.route-ai strong{color:var(--text2)}
+.route-select-btn{width:100%;margin-top:.85rem;padding:.65rem;border-radius:8px;border:none;font-family:var(--font-body);font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .2s}
+.route-select-btn.safe{background:var(--green);color:#fff}
+.route-select-btn.short{background:var(--blue);color:#fff}
+.route-select-btn.risky{background:var(--red);color:#fff}
+.route-select-btn:hover{opacity:.9;transform:translateY(-1px)}
+.recommended-tag{position:absolute;top:.75rem;right:.75rem;background:var(--green);color:#fff;font-size:.65rem;font-weight:800;padding:.2rem .6rem;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+
+/* ─── NAVIGATION MODE ─── */
+.nav-mode{background:var(--bg);min-height:100vh;padding-top:60px}
+.nav-map{height:55vh;background:var(--bg2);position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.nav-info{padding:1.5rem 2rem;max-width:800px;margin:0 auto}
+.nav-status{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.nav-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center}
+.nav-stat-val{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--green)}
+.nav-stat-key{font-size:.75rem;color:var(--text3);margin-top:.2rem;letter-spacing:1px;text-transform:uppercase}
+.alerts-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.5rem}
+.alert-item{display:flex;align-items:center;gap:.85rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;border-left:3px solid var(--yellow)}
+.alert-item.danger{border-left-color:var(--red)}
+.alert-item.safe{border-left-color:var(--green)}
+.alert-icon{font-size:1.4rem;flex-shrink:0}
+.alert-text{flex:1}
+.alert-title{font-weight:600;font-size:.9rem;margin-bottom:.15rem}
+.alert-sub{font-size:.78rem;color:var(--text3)}
+.voice-indicator{display:flex;align-items:center;gap:.75rem;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:.85rem 1.25rem;margin-bottom:1.5rem}
+.voice-bars{display:flex;gap:3px;align-items:center}
+.voice-bar{width:3px;background:var(--purple);border-radius:2px;animation:voice-anim 1.2s ease infinite}
+.voice-bar:nth-child(1){height:8px;animation-delay:0s}
+.voice-bar:nth-child(2){height:16px;animation-delay:.1s}
+.voice-bar:nth-child(3){height:12px;animation-delay:.2s}
+.voice-bar:nth-child(4){height:20px;animation-delay:.15s}
+.voice-bar:nth-child(5){height:10px;animation-delay:.05s}
+@keyframes voice-anim{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.voice-text{color:var(--purple);font-size:.88rem;font-weight:600;flex:1;transition:opacity .3s}
+.end-ride-btn{width:100%;background:var(--red);color:#fff;border:none;padding:.85rem;border-radius:10px;font-family:var(--font-body);font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .3s}
+.end-ride-btn:hover{background:var(--red2);transform:translateY(-1px)}
+
+/* ─── ANIMATED CAR ─── */
+@keyframes car-move{
+  0%{offset-distance:0%}
+  100%{offset-distance:100%}
+}
+.car-moving{animation:car-move 8s linear infinite}
+
+/* ─── ACCIDENT ─── */
+.accident-overlay{position:fixed;inset:0;z-index:3000;background:rgba(3,7,18,0.97);display:flex;align-items:center;justify-content:center;padding:1rem}
+.accident-panel{background:var(--bg2);border:2px solid var(--red);border-radius:16px;padding:2.5rem;max-width:440px;width:100%;text-align:center}
+.accident-icon{font-size:3.5rem;margin-bottom:1.25rem;animation:shake 0.5s ease infinite}
+@keyframes shake{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.accident-title{font-family:var(--font-display);font-size:1.4rem;font-weight:900;color:var(--red);margin-bottom:.5rem;letter-spacing:1px}
+.accident-sub{color:var(--text3);margin-bottom:1.5rem;font-size:.95rem;line-height:1.6}
+.countdown-ring{width:120px;height:120px;border-radius:50%;border:4px solid var(--red);margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;animation:ring-pulse 1s ease infinite}
+@keyframes ring-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.countdown-num{font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--red);line-height:1}
+.countdown-sec{font-size:.7rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.accident-btns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.btn-cancel{background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:.85rem;border-radius:8px;font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{border-color:var(--green);color:var(--green)}
+.btn-sos{background:linear-gradient(135deg,var(--red),#b91c1c);color:#fff;border:none;padding:.85rem;border-radius:8px;font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;animation:sos-pulse 1s ease infinite}
+@keyframes sos-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 10px rgba(239,68,68,0)}}
+.emergency-sent{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.5rem;background:rgba(239,68,68,0.08);border-radius:12px;border:1px solid rgba(239,68,68,0.2)}
+.emergency-sent .icon{font-size:2.5rem}
+.emergency-sent .msg{font-weight:700;color:var(--red);font-size:1.1rem}
+.emergency-sent .sub{color:var(--text3);font-size:.88rem;line-height:1.5;text-align:center}
+
+/* ─── REPORT ─── */
+.report-page{padding:80px 2rem 2rem;max-width:700px;margin:0 auto}
+.page-title{font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:.25rem;letter-spacing:.5px}
+.page-sub{color:var(--text3);font-size:.9rem;margin-bottom:2rem}
+.report-types{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.report-type{background:var(--bg2);border:2px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:all .3s}
+.report-type:hover,.report-type.selected{border-color:var(--red);background:rgba(239,68,68,0.05)}
+.report-type-icon{font-size:2rem;margin-bottom:.5rem}
+.report-type-label{font-size:.88rem;font-weight:600}
+.report-form{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+.submit-report-btn{background:var(--red);color:#fff;border:none;padding:.85rem 2rem;border-radius:8px;font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;margin-top:1rem;letter-spacing:.5px;transition:all .3s;width:100%}
+.submit-report-btn:hover{background:var(--red2);transform:translateY(-1px)}
+.success-toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:1rem 1.5rem;border-radius:10px;font-weight:600;font-size:.9rem;z-index:9999;display:none;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── HISTORY ─── */
+.history-page{padding:80px 2rem 2rem;max-width:800px;margin:0 auto}
+.history-list{display:flex;flex-direction:column;gap:1rem}
+.history-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;transition:border-color .2s;cursor:default}
+.history-item:hover{border-color:var(--border2)}
+.history-route{font-weight:600;font-size:.95rem;margin-bottom:.3rem}
+.history-date{font-size:.78rem;color:var(--text3)}
+.history-tags{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.h-tag{padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.h-tag.safe{background:rgba(34,197,94,0.12);color:var(--green)}
+.h-tag.risky{background:rgba(239,68,68,0.12);color:var(--red)}
+.h-tag.medium{background:rgba(234,179,8,0.12);color:var(--yellow)}
+.history-stats{text-align:right}
+.h-dist{font-family:var(--font-display);font-size:1.1rem;font-weight:700}
+.h-time{font-size:.78rem;color:var(--text3);margin-top:.2rem}
+
+/* ─── INSIGHTS ─── */
+.insights-page{padding:80px 2rem 2rem;max-width:900px;margin:0 auto}
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:2rem}
+.insight-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;transition:all .3s}
+.insight-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.insight-icon{font-size:2rem;margin-bottom:.75rem}
+.insight-val{font-family:var(--font-display);font-size:1.8rem;font-weight:700;margin-bottom:.25rem}
+.insight-key{font-size:.8rem;color:var(--text3);letter-spacing:.5px}
+.insight-sub{font-size:.78rem;color:var(--text2);margin-top:.3rem}
+.chart-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.chart-title{font-weight:700;font-size:1rem;margin-bottom:1.25rem}
+.bar-chart{display:flex;align-items:flex-end;gap:.5rem;height:120px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4rem;height:100%}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .8s ease;min-height:4px}
+.bar-label{font-size:.7rem;color:var(--text3)}
+.risk-meter{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+
+/* ─── PROFILE PAGE ─── */
+.profile-page{padding:80px 2rem 2rem;max-width:700px;margin:0 auto}
+.profile-header{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem}
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;flex-shrink:0}
+.profile-name{font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:.2rem}
+.profile-meta{font-size:.85rem;color:var(--text3)}
+.profile-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.profile-section-title{font-weight:700;font-size:.9rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.5rem}
+.profile-stat-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.profile-stat-row:last-child{border-bottom:none}
+.profile-stat-val{font-weight:700;color:var(--green)}
+.ec-item{display:flex;align-items:center;gap:.75rem;padding:.75rem;background:var(--bg3);border-radius:8px;margin-bottom:.5rem}
+.ec-icon{width:36px;height:36px;border-radius:50%;background:rgba(239,68,68,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ec-name{font-weight:600;font-size:.9rem}
+.ec-number{font-size:.8rem;color:var(--text3)}
+
+/* ─── AI ASSISTANT ─── */
+.ai-assistant-btn{position:fixed;bottom:5rem;right:1.5rem;z-index:900;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 4px 20px rgba(139,92,246,0.4);transition:all .3s;animation:float-btn 3s ease infinite}
+@keyframes float-btn{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ai-assistant-btn:hover{transform:scale(1.1)!important;animation:none}
+.ai-chat-panel{position:fixed;bottom:6.5rem;right:1.5rem;width:340px;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;z-index:901;box-shadow:0 20px 60px rgba(0,0,0,0.5);display:none;flex-direction:column;max-height:480px}
+.ai-chat-panel.open{display:flex}
+.ai-chat-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ai-chat-title{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+.ai-chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.chat-msg{padding:.75rem 1rem;border-radius:10px;font-size:.88rem;line-height:1.5;max-width:90%}
+.chat-msg.bot{background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);color:var(--text2);align-self:flex-start}
+.chat-msg.user{background:var(--blue2);color:#fff;align-self:flex-end}
+.ai-chat-input-row{padding:.75rem 1rem;border-top:1px solid var(--border);display:flex;gap:.5rem}
+.ai-chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.55rem .85rem;color:var(--text);font-family:var(--font-body);font-size:.88rem;outline:none}
+.ai-chat-input:focus{border-color:var(--purple)}
+.ai-chat-send{background:var(--purple);border:none;border-radius:8px;width:36px;height:36px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:background .2s}
+.ai-chat-send:hover{background:#7c3aed}
+
+/* ─── MAP SVG ─── */
+.map-road{stroke:#1e293b;stroke-width:6;fill:none;stroke-linecap:round}
+.map-road-light{stroke:#243044;stroke-width:3;fill:none;stroke-linecap:round}
+.map-building{fill:#0f172a;stroke:#1e293b;stroke-width:.5}
+.map-safe-route{stroke:var(--green);stroke-width:5;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(34,197,94,0.5))}
+.map-danger-zone{fill:rgba(239,68,68,0.15);stroke:rgba(239,68,68,0.4);stroke-width:1}
+.map-warn-zone{fill:rgba(234,179,8,0.1);stroke:rgba(234,179,8,0.3);stroke-width:1}
+.map-user-dot{fill:var(--blue);stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px rgba(59,130,246,0.8))}
+@keyframes user-ping{0%{r:10;opacity:.6}100%{r:22;opacity:0}}
+.user-ping{animation:user-ping 1.8s ease-out infinite;fill:var(--blue)}
+
+/* ─── MOBILE NAV ─── */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:800;background:rgba(13,17,23,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:.5rem 0;height:60px}
+.mobile-nav-items{display:flex;justify-content:space-around;align-items:center;height:100%}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:.2rem;cursor:pointer;color:var(--text3);transition:color .2s;font-size:.62rem;font-weight:600;letter-spacing:.5px;padding:.25rem .5rem;border-radius:8px}
+.mobile-nav-item:hover,.mobile-nav-item.active{color:var(--red)}
+.mobile-nav-item .mn-icon{font-size:1.2rem}
+
+/* ─── MISC ─── */
+.tag{padding:.3rem .75rem;border-radius:20px;font-size:.78rem;font-weight:600;letter-spacing:.5px}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+.flex-center{display:flex;align-items:center;justify-content:center}
+.hidden{display:none!important}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .dashboard{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .form-row{grid-template-columns:1fr}
+  .report-types{grid-template-columns:1fr}
+  .hero-stats{gap:1.5rem}
+  .mobile-nav{display:block}
+  body{padding-bottom:60px}
+  .ai-assistant-btn{bottom:5.5rem}
+  .ai-chat-panel{right:.75rem;left:.75rem;width:auto;bottom:7rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('landing')">Safe<span>Route</span> AI</div>
+  <div class="nav-links" id="nav-public">
+    <a onclick="scrollToFeatures()">Features</a>
+    <a onclick="showPage('login')">Login</a>
+    <button class="nav-btn" onclick="showPage('signup')">Get Started</button>
+  </div>
+  <div class="nav-links hidden" id="nav-auth">
+    <a onclick="showPage('dashboard')">Dashboard</a>
+    <a onclick="showPage('history')">History</a>
+    <a onclick="showPage('insights')">Insights</a>
+    <a onclick="showPage('report')">Report</a>
+    <div class="nav-user">
+      <div class="user-avatar" id="nav-avatar" onclick="showPage('profile')" title="Profile">AR</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════ MOBILE NAV ══════════ -->
+<div class="mobile-nav" id="mobile-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item" onclick="showPage('dashboard')"><span class="mn-icon">🗺️</span>Map</div>
+    <div class="mobile-nav-item" onclick="showPage('history')"><span class="mn-icon">🗓️</span>History</div>
+    <div class="mobile-nav-item" onclick="openRideFlow()" style="color:var(--green)"><span class="mn-icon">🚀</span>Ride</div>
+    <div class="mobile-nav-item" onclick="showPage('insights')"><span class="mn-icon">📊</span>Insights</div>
+    <div class="mobile-nav-item" onclick="showPage('profile')"><span class="mn-icon">👤</span>Profile</div>
+  </div>
+</div>
+
+<!-- ══════════ AI ASSISTANT ══════════ -->
+<button class="ai-assistant-btn hidden" id="ai-chat-btn" onclick="toggleAIChat()" title="AI Safety Assistant">🤖</button>
+<div class="ai-chat-panel" id="ai-chat-panel">
+  <div class="ai-chat-header">
+    <div class="ai-chat-title">🤖 <span>SafeRoute AI Assistant</span></div>
+    <button class="close-btn" onclick="toggleAIChat()">✕</button>
+  </div>
+  <div class="ai-chat-messages" id="chat-messages">
+    <div class="chat-msg bot">Hi! I'm your AI safety co-pilot. Ask me about road safety, route tips, or any driving concerns!</div>
+  </div>
+  <div class="ai-chat-input-row">
+    <input class="ai-chat-input" id="chat-input" placeholder="Ask about road safety..." onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+    <button class="ai-chat-send" onclick="sendChatMsg()">➤</button>
+  </div>
+</div>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="page-landing" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="grid-lines"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><div class="pulse-dot"></div> AI-Powered Safety Co-Pilot</div>
+      <h1 class="hero-title">
+        <span class="line1">SafeRoute AI</span>
+        <span class="line2">Navigate Smarter. Live Safer.</span>
+      </h1>
+      <p class="hero-tagline">Predict · Prevent · Protect</p>
+      <p class="hero-sub">An intelligent web-based safety system that predicts accident risks and guides you through safer routes in real time using AI, weather data, and historical accident patterns.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('signup')">🛡️ Start Safe Ride</button>
+        <button class="btn-outline" onclick="scrollToFeatures()">Explore Features</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">94%</div><div class="stat-label">Accuracy</div></div>
+        <div class="stat"><div class="stat-num">2.4M+</div><div class="stat-label">Routes Analyzed</div></div>
+        <div class="stat"><div class="stat-num">847</div><div class="stat-label">Accidents Prevented</div></div>
+        <div class="stat"><div class="stat-num">32</div><div class="stat-label">Cities Covered</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features-section">
+    <div class="section-title">Intelligent Safety Features</div>
+    <div class="section-sub">Everything you need to travel smarter, powered by AI</div>
+    <div class="features-grid">
+      <div class="feature-card" style="--accent:var(--red);--icon-bg:rgba(239,68,68,0.1)">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">AI Risk Prediction</div>
+        <div class="feature-desc">Logistic regression model trained on historical accident data, weather patterns, and traffic density predicts zone risk with 94% accuracy.</div>
+      </div>
+      <div class="feature-card" style="--accent:var(--green);--icon-bg:rgba(34,197,94,0.1)">
+        <div class="feature-icon">🗺️</div>
+        <div class="feature-title">Smart Route Navigation</div>
+        <div class="feature-desc">Compare 3 routes simultaneously — safest, shortest, and riskiest — with AI-generated explanations and real-time risk percentages.</div>
+      </div>
+      <div class="feature-card" style="--accent:var(--yellow);--icon-bg:rgba(234,179,8,0.1)">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Real-time Alerts</div>
+        <div class="feature-desc">Weather-aware risk scoring with voice alerts via Web Speech API. Get notified of accident zones, potholes, and unsafe areas instantly.</div>
+      </div>
+      <div class="feature-card" style="--accent:var(--purple);--icon-bg:rgba(139,92,246,0.1)">
+        <div class="feature-icon">🆘</div>
+        <div class="feature-title">Emergency SOS</div>
+        <div class="feature-desc">Accident detection simulation with 30-second cancellation window. Auto-notifies emergency contacts and ambulance service if unresponsive.</div>
+      </div>
+      <div class="feature-card" style="--accent:var(--cyan);--icon-bg:rgba(6,182,212,0.1)">
+        <div class="feature-icon">👥</div>
+        <div class="feature-title">Crowd Reporting</div>
+        <div class="feature-desc">Report accidents, potholes, and unsafe areas. Community-driven data enriches the AI model in real time, improving predictions for everyone.</div>
+      </div>
+      <div class="feature-card" style="--accent:var(--blue);--icon-bg:rgba(59,130,246,0.1)">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">AI Insights Dashboard</div>
+        <div class="feature-desc">Personalized safety score, travel risk analytics, dangerous zones avoided count, and riskiest time-of-day analysis for smarter habits.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="section-title">How SafeRoute AI Works</div>
+    <div class="section-sub">Risk = (Accidents × 0.4) + (Traffic × 0.3) + Weather + Time</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:1.5rem">
+      <div style="text-align:center;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:.75rem">📡</div>
+        <div style="font-weight:700;margin-bottom:.4rem">Collect Data</div>
+        <div style="font-size:.83rem;color:var(--text3)">Accident history, live weather, traffic density, time of day</div>
+      </div>
+      <div style="text-align:center;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:.75rem">🤖</div>
+        <div style="font-weight:700;margin-bottom:.4rem">AI Analysis</div>
+        <div style="font-size:.83rem;color:var(--text3)">Logistic regression scores every route segment for risk probability</div>
+      </div>
+      <div style="text-align:center;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:.75rem">🛡️</div>
+        <div style="font-weight:700;margin-bottom:.4rem">Route Scoring</div>
+        <div style="font-size:.83rem;color:var(--text3)">3 route options ranked by safety, speed, and risk with AI explanations</div>
+      </div>
+      <div style="text-align:center;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:.75rem">🎤</div>
+        <div style="font-weight:700;margin-bottom:.4rem">Guide You</div>
+        <div style="font-size:.83rem;color:var(--text3)">Voice alerts, real-time map overlays, and emergency SOS protection</div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--text3);font-size:.85rem">
+    <div style="font-family:var(--font-display);font-size:.9rem;color:var(--red);margin-bottom:.5rem;letter-spacing:1px">SafeRoute AI</div>
+    <div>Predict. Prevent. Protect. — Built with AI, Weather API &amp; Real-time Safety Data</div>
+  </footer>
+</div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-logo">SafeRoute AI</div>
+      <div class="auth-title">Welcome Back</div>
+      <div class="auth-sub">Sign in to your safety co-pilot</div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="you@example.com" id="login-email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="••••••••" id="login-pass"/>
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Sign In →</button>
+      <div class="auth-switch">Don't have an account? <a onclick="showPage('signup')">Sign Up</a></div>
+      <div style="text-align:center;margin-top:1rem">
+        <a onclick="doLogin()" style="font-size:.8rem;color:var(--text3);cursor:pointer">Demo: use any email/password</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SIGNUP ══════════ -->
+<div id="page-signup" class="page">
+  <div class="auth-wrap">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-logo">SafeRoute AI</div>
+      <div class="auth-title">Create Account</div>
+      <div class="auth-sub">Set up your safety profile</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" placeholder="Arjun Rajan" id="su-name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" placeholder="+91 98765 43210" id="su-phone"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="arjun@example.com" id="su-email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="Create a strong password" id="su-pass"/>
+      </div>
+      <div class="form-section-label">🚨 Emergency Contacts</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Emergency Contact 1</label>
+          <input class="form-input" placeholder="Mom / Dad name &amp; number" id="su-ec1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emergency Contact 2</label>
+          <input class="form-input" placeholder="Friend / Partner" id="su-ec2"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Ambulance Number</label>
+        <input class="form-input" placeholder="108" id="su-amb" value="108"/>
+      </div>
+      <button class="auth-submit" onclick="doSignup()">Create Account &amp; Start Safe →</button>
+      <div class="auth-switch">Already have an account? <a onclick="showPage('login')">Sign In</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Live Conditions</div>
+        <div class="weather-card" id="weather-widget">
+          <div class="weather-header">
+            <span class="weather-icon" id="w-icon">🌧️</span>
+            <div>
+              <div class="weather-temp" id="w-temp">24°C</div>
+              <div class="weather-desc" id="w-desc">Light Rain — Chennai, TN</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem;font-size:.78rem;color:var(--text3)">
+            <div>💨 Wind: <span id="w-wind">18</span> km/h</div><div>💧 Humidity: <span id="w-hum">82</span>%</div>
+            <div>👁️ Vis: <span id="w-vis">3.2</span> km</div><div>🌡️ Feels <span id="w-feels">26</span>°C</div>
+          </div>
+        </div>
+        <div class="ai-alert warn" id="weather-alert">⚠️ Rain expected — accident risk may increase by 20%</div>
+        <div class="ai-alert safe">✅ Current location: Low risk zone (Score: 18/100)</div>
+        <div class="ai-alert danger">🔴 Accident reported 1.2 km NE — NH-48 Junction</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Your Safety Score</div>
+        <div class="safety-score">
+          <div class="score-ring">
+            <div class="score-num" id="dash-score">87</div>
+            <div class="score-label">/100</div>
+          </div>
+          <div class="score-title">Excellent Driver</div>
+          <div class="score-sub">Top 12% of SafeRoute users</div>
+          <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.4rem;font-size:.78rem">
+            <div style="display:flex;justify-content:space-between;color:var(--text3)"><span>Zones avoided</span><span style="color:var(--green);font-weight:700" id="dash-zones">12 this week</span></div>
+            <div style="display:flex;justify-content:space-between;color:var(--text3)"><span>Safe routes chosen</span><span style="color:var(--green);font-weight:700" id="dash-safe-pct">89%</span></div>
+            <div style="display:flex;justify-content:space-between;color:var(--text3)"><span>Night rides</span><span style="color:var(--yellow);font-weight:700">3 (risky +15)</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <button onclick="openRideFlow()" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:.65rem 1rem;color:var(--green);font-family:var(--font-body);font-size:.85rem;font-weight:700;cursor:pointer;text-align:left;transition:all .2s">🚀 Start New Ride</button>
+          <button onclick="openAccident()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:.65rem 1rem;color:var(--red);font-family:var(--font-body);font-size:.85rem;font-weight:700;cursor:pointer;text-align:left;transition:all .2s">💥 Simulate Accident</button>
+          <button onclick="showPage('report')" style="background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:.65rem 1rem;color:var(--yellow);font-family:var(--font-body);font-size:.85rem;font-weight:700;cursor:pointer;text-align:left;transition:all .2s">📢 Report Hazard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-area">
+      <div class="map-canvas">
+        <div class="map-svg-wrap">
+          <svg id="dash-map" width="100%" height="100%" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice">
+            <rect width="900" height="700" fill="#0d1117"/>
+            <rect class="map-building" x="0" y="0" width="120" height="90"/>
+            <rect class="map-building" x="140" y="0" width="180" height="70"/>
+            <rect class="map-building" x="340" y="0" width="140" height="80"/>
+            <rect class="map-building" x="500" y="0" width="200" height="60"/>
+            <rect class="map-building" x="720" y="0" width="180" height="90"/>
+            <rect class="map-building" x="0" y="120" width="90" height="200"/>
+            <rect class="map-building" x="140" y="100" width="160" height="150"/>
+            <rect class="map-building" x="340" y="110" width="120" height="130"/>
+            <rect class="map-building" x="490" y="90" width="160" height="160"/>
+            <rect class="map-building" x="680" y="120" width="220" height="140"/>
+            <rect class="map-building" x="0" y="380" width="100" height="200"/>
+            <rect class="map-building" x="140" y="360" width="180" height="180"/>
+            <rect class="map-building" x="360" y="370" width="120" height="200"/>
+            <rect class="map-building" x="510" y="380" width="170" height="160"/>
+            <rect class="map-building" x="720" y="360" width="180" height="200"/>
+            <rect class="map-building" x="100" y="580" width="200" height="120"/>
+            <rect class="map-building" x="350" y="590" width="300" height="110"/>
+            <rect class="map-building" x="680" y="580" width="220" height="120"/>
+            <line class="map-road" x1="0" y1="100" x2="900" y2="100"/>
+            <line class="map-road" x1="0" y1="340" x2="900" y2="340"/>
+            <line class="map-road" x1="0" y1="570" x2="900" y2="570"/>
+            <line class="map-road" x1="110" y1="0" x2="110" y2="700"/>
+            <line class="map-road" x1="330" y1="0" x2="330" y2="700"/>
+            <line class="map-road" x1="660" y1="0" x2="660" y2="700"/>
+            <line class="map-road-light" x1="0" y1="220" x2="900" y2="220"/>
+            <line class="map-road-light" x1="220" y1="0" x2="220" y2="700"/>
+            <line class="map-road-light" x1="490" y1="0" x2="490" y2="700"/>
+            <circle class="map-danger-zone" cx="490" cy="220" r="55"/>
+            <text x="490" y="200" text-anchor="middle" fill="rgba(239,68,68,0.8)" font-size="10" font-family="Space Grotesk">⚠ HIGH RISK</text>
+            <circle class="map-danger-zone" cx="330" cy="340" r="40"/>
+            <circle class="map-warn-zone" cx="660" cy="340" r="50"/>
+            <text x="660" y="322" text-anchor="middle" fill="rgba(234,179,8,0.8)" font-size="9" font-family="Space Grotesk">⚡ MEDIUM</text>
+            <circle class="map-warn-zone" cx="220" cy="570" r="35"/>
+            <path class="map-safe-route" d="M150,600 L150,340 L330,340 L330,100 L490,100"/>
+            <circle class="user-ping" cx="150" cy="600" r="10"/>
+            <circle class="map-user-dot" cx="150" cy="600" r="8"/>
+            <polygon points="490,60 480,90 490,95 500,90" fill="var(--red)" filter="drop-shadow(0 0 6px rgba(239,68,68,0.8))"/>
+            <text x="490" y="55" text-anchor="middle" fill="var(--text)" font-size="11" font-family="Space Grotesk" font-weight="700">DESTINATION</text>
+            <rect x="730" y="620" width="160" height="70" rx="8" fill="rgba(13,17,23,0.9)" stroke="rgba(255,255,255,0.07)" stroke-width=".5"/>
+            <circle cx="748" cy="640" r="5" fill="var(--red)" opacity=".5"/>
+            <text x="760" y="644" fill="rgba(239,68,68,0.9)" font-size="9" font-family="Space Grotesk">Danger Zone</text>
+            <circle cx="748" cy="658" r="5" fill="var(--yellow)" opacity=".4"/>
+            <text x="760" y="662" fill="rgba(234,179,8,0.9)" font-size="9" font-family="Space Grotesk">Medium Risk</text>
+            <line x1="742" y1="676" x2="755" y2="676" stroke="var(--green)" stroke-width="3"/>
+            <text x="760" y="680" fill="rgba(34,197,94,0.9)" font-size="9" font-family="Space Grotesk">Safe Route</text>
+          </svg>
+        </div>
+        <div class="map-overlay">
+          <div class="ride-card">
+            <div class="ride-card-title">🛡️ Ready for Ride?</div>
+            <div class="ride-card-sub">AI co-pilot is active. Low risk area detected near you.</div>
+            <button class="btn-ride" onclick="openRideFlow()">🚀 Start Ride</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RIDE FLOW MODAL ══════════ -->
+<div id="ride-flow" class="ride-flow hidden">
+  <div class="ride-panel">
+    <div class="ride-header">
+      <div class="ride-header-title" id="ride-step-title">Step 1: Where to?</div>
+      <button class="close-btn" onclick="closeRideFlow()">✕</button>
+    </div>
+    <div class="ride-body">
+      <div class="step-indicator">
+        <div class="step-dot active" id="sd1"></div>
+        <div class="step-dot" id="sd2"></div>
+        <div class="step-dot" id="sd3"></div>
+      </div>
+
+      <!-- Step 1: Destination -->
+      <div id="step1">
+        <div style="margin-bottom:1rem">
+          <div class="form-label" style="margin-bottom:.75rem">Your pickup location</div>
+          <div class="dest-input-wrap">
+            <span class="dest-icon">📍</span>
+            <input class="dest-input" value="Sriperumbudur, Tamil Nadu" readonly/>
+          </div>
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:.75rem">Enter destination</div>
+          <div class="dest-input-wrap">
+            <span class="dest-icon">🎯</span>
+            <input class="dest-input" placeholder="e.g., Chennai Central, Marina Beach..." id="dest-input"/>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;background:var(--bg3);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem">
+          <div style="font-size:.78rem;color:var(--text3);font-weight:600;letter-spacing:1px;margin-bottom:.25rem">QUICK SELECT</div>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+            <span onclick="setDest(this)" style="cursor:pointer;padding:.35rem .85rem;border-radius:20px;border:1px solid var(--border2);font-size:.82rem;color:var(--text2);transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">Chennai Central</span>
+            <span onclick="setDest(this)" style="cursor:pointer;padding:.35rem .85rem;border-radius:20px;border:1px solid var(--border2);font-size:.82rem;color:var(--text2);transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">Marina Beach</span>
+            <span onclick="setDest(this)" style="cursor:pointer;padding:.35rem .85rem;border-radius:20px;border:1px solid var(--border2);font-size:.82rem;color:var(--text2);transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">Chennai Airport</span>
+            <span onclick="setDest(this)" style="cursor:pointer;padding:.35rem .85rem;border-radius:20px;border:1px solid var(--border2);font-size:.82rem;color:var(--text2);transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">T. Nagar</span>
+            <span onclick="setDest(this)" style="cursor:pointer;padding:.35rem .85rem;border-radius:20px;border:1px solid var(--border2);font-size:.82rem;color:var(--text2);transition:all .2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">Guindy</span>
+          </div>
+        </div>
+        <button class="analyze-btn" onclick="analyzeRoute()">🔍 Analyze Route with AI →</button>
+      </div>
+
+      <!-- Step 2: Analyzing (AI-Powered) -->
+      <div id="step2" class="hidden">
+        <div class="analyzing" id="analyzing-state">
+          <div class="spin">⚙️</div>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:1rem;margin-bottom:.25rem">AI Analyzing Routes...</div>
+            <div id="analyze-msg" style="color:var(--text3);font-size:.85rem">Fetching accident history data...</div>
+            <div class="ai-thinking-bar"><div class="ai-thinking-fill"></div></div>
+          </div>
+        </div>
+        <!-- AI Response will be typed here -->
+        <div id="ai-route-response" class="hidden">
+          <div class="ai-response-box">
+            <div class="ai-label">🤖 AI Route Intelligence</div>
+            <div id="ai-route-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Route Options -->
+      <div id="step3" class="hidden">
+        <div style="margin-bottom:1rem;padding:.75rem;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:8px;font-size:.85rem;color:#4ade80">
+          🤖 AI analyzed 47 data points · <strong id="dest-display">Chennai Central</strong> · Rain detected (+20 risk)
+        </div>
+        <div class="routes-grid">
+          <div class="route-card safe">
+            <div class="recommended-tag">⭐ RECOMMENDED</div>
+            <div class="route-header">
+              <div class="route-label"><span>🟢</span> Safest Route</div>
+              <div class="route-badge safe">SAFE</div>
+            </div>
+            <div class="route-stats">
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--green)">52 min</div><div class="route-stat-key">Duration</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--green)">42.1 km</div><div class="route-stat-key">Distance</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--green)">14%</div><div class="route-stat-key">Risk</div></div>
+            </div>
+            <div class="route-ai">🧠 <strong>AI Analysis:</strong> Routes via Poonamallee bypass avoiding NH-48 accident cluster. Low traffic density. Well-lit highway. Rain impact minimal on this road.</div>
+            <button class="route-select-btn safe" onclick="selectRoute('safe')">Choose Safest Route →</button>
+          </div>
+          <div class="route-card short">
+            <div class="route-header">
+              <div class="route-label"><span>🔵</span> Shortest Route</div>
+              <div class="route-badge short">QUICK</div>
+            </div>
+            <div class="route-stats">
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--blue)">38 min</div><div class="route-stat-key">Duration</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--blue)">31.8 km</div><div class="route-stat-key">Distance</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--yellow)">41%</div><div class="route-stat-key">Risk</div></div>
+            </div>
+            <div class="route-ai">🧠 <strong>AI Analysis:</strong> Faster but passes through Koyambedu junction (3 accidents last 7 days). Moderate risk. Rain increases hydroplaning chance.</div>
+            <button class="route-select-btn short" onclick="selectRoute('short')">Choose Shortest Route →</button>
+          </div>
+          <div class="route-card risky">
+            <div class="route-header">
+              <div class="route-label"><span>🔴</span> Risky Route</div>
+              <div class="route-badge risky">AVOID</div>
+            </div>
+            <div class="route-stats">
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--red)">44 min</div><div class="route-stat-key">Duration</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--red)">38.4 km</div><div class="route-stat-key">Distance</div></div>
+              <div class="route-stat"><div class="route-stat-val" style="color:var(--red)">73%</div><div class="route-stat-key">Risk</div></div>
+            </div>
+            <div class="route-ai">🧠 <strong>AI Analysis:</strong> Passes NH-48 Vandalur junction — 12 accidents in 30 days. Active fog warning. Poor lighting. High heavy vehicle density. Not recommended.</div>
+            <button class="route-select-btn risky" onclick="selectRoute('risky')">Choose Anyway (Not Recommended)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ NAVIGATION MODE ══════════ -->
+<div id="page-navigation" class="page">
+  <div class="nav-mode">
+    <div class="nav-map">
+      <svg width="100%" height="100%" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid slice" id="nav-svg">
+        <rect width="900" height="400" fill="#0d1117"/>
+        <rect class="map-building" x="0" y="0" width="120" height="60"/>
+        <rect class="map-building" x="150" y="0" width="180" height="50"/>
+        <rect class="map-building" x="360" y="0" width="140" height="55"/>
+        <rect class="map-building" x="530" y="0" width="160" height="50"/>
+        <rect class="map-building" x="720" y="0" width="180" height="65"/>
+        <rect class="map-building" x="0" y="200" width="120" height="200"/>
+        <rect class="map-building" x="150" y="200" width="170" height="200"/>
+        <rect class="map-building" x="360" y="200" width="160" height="200"/>
+        <rect class="map-building" x="560" y="200" width="150" height="200"/>
+        <rect class="map-building" x="740" y="200" width="160" height="200"/>
+        <line class="map-road" x1="0" y1="95" x2="900" y2="95"/>
+        <line class="map-road" x1="0" y1="190" x2="900" y2="190"/>
+        <line class="map-road" x1="130" y1="0" x2="130" y2="400"/>
+        <line class="map-road" x1="340" y1="0" x2="340" y2="400"/>
+        <line class="map-road" x1="520" y1="0" x2="520" y2="400"/>
+        <line class="map-road" x1="720" y1="0" x2="720" y2="400"/>
+        <circle class="map-warn-zone" cx="520" cy="95" r="45"/>
+        <!-- safe route path -->
+        <path class="map-safe-route" id="nav-route-path" d="M60,380 L60,190 L340,190 L340,95 L520,95 L720,95 L720,30"/>
+        <circle class="user-ping" cx="60" cy="380" r="10"/>
+        <circle class="map-user-dot" id="nav-user-dot" cx="60" cy="380" r="8"/>
+        <circle cx="720" cy="30" r="6" fill="var(--red)" filter="drop-shadow(0 0 8px rgba(239,68,68,0.9))"/>
+        <text x="720" y="22" text-anchor="middle" fill="var(--red)" font-size="9" font-family="Space Grotesk" font-weight="700">DEST</text>
+        <!-- Animated car dot -->
+        <circle id="car-dot" cx="60" cy="380" r="6" fill="var(--yellow)" filter="drop-shadow(0 0 5px rgba(234,179,8,0.9))"/>
+      </svg>
+    </div>
+    <div class="nav-info">
+      <div id="nav-route-banner" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem">
+        <span style="font-size:1.3rem">🟢</span>
+        <div>
+          <div style="font-weight:700;color:var(--green)">Navigating — Safest Route</div>
+          <div style="font-size:.82rem;color:var(--text3)">Sriperumbudur → <span id="nav-dest">Chennai Central</span></div>
+        </div>
+        <div style="margin-left:auto;font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--green)" id="nav-eta">52 min</div>
+      </div>
+      <div class="nav-status">
+        <div class="nav-stat"><div class="nav-stat-val" id="nav-dist">42.1 km</div><div class="nav-stat-key">Distance</div></div>
+        <div class="nav-stat"><div class="nav-stat-val" id="nav-risk" style="color:var(--green)">14%</div><div class="nav-stat-key">Current Risk</div></div>
+        <div class="nav-stat"><div class="nav-stat-val" id="nav-speed">38 km/h</div><div class="nav-stat-key">Avg Speed</div></div>
+      </div>
+      <div class="voice-indicator">
+        <div class="voice-bars">
+          <div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div>
+          <div class="voice-bar"></div><div class="voice-bar"></div>
+        </div>
+        <div class="voice-text" id="voice-msg">🎤 "Safe route selected. AI co-pilot is guiding you."</div>
+      </div>
+      <div class="alerts-list" id="nav-alerts">
+        <div class="alert-item safe">
+          <div class="alert-icon">✅</div>
+          <div class="alert-text">
+            <div class="alert-title">Safe Zone — Clear Road Ahead</div>
+            <div class="alert-sub">Next 8 km is low-risk. Maintain current speed.</div>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-text">
+            <div class="alert-title">Moderate Risk — Koyambedu Junction in 15 km</div>
+            <div class="alert-sub">3 accidents reported this week. Slow down on approach.</div>
+          </div>
+        </div>
+        <div class="alert-item danger">
+          <div class="alert-icon">🌧️</div>
+          <div class="alert-text">
+            <div class="alert-title">Rain Alert — Wet Roads Ahead</div>
+            <div class="alert-sub">Increase following distance. Risk +20% due to precipitation.</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem">
+        <button onclick="openAccident()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:.75rem;color:var(--red);font-family:var(--font-body);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s">💥 Simulate Accident</button>
+        <button onclick="showPage('report')" style="background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:.75rem;color:var(--yellow);font-family:var(--font-body);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s">📢 Report Hazard</button>
+      </div>
+      <button class="end-ride-btn" onclick="endRide()">🏁 End Ride &amp; Save to History</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ACCIDENT MODAL ══════════ -->
+<div id="accident-overlay" class="accident-overlay hidden">
+  <div class="accident-panel">
+    <div id="accident-detecting">
+      <div class="accident-icon">💥</div>
+      <div class="accident-title">Possible Accident Detected!</div>
+      <div class="accident-sub">Sudden impact detected at your location. Emergency alert will be sent to your contacts if you don't respond.</div>
+      <div class="countdown-ring">
+        <div class="countdown-num" id="countdown-num">30</div>
+        <div class="countdown-sec">seconds</div>
+      </div>
+      <div class="accident-btns">
+        <button class="btn-cancel" onclick="cancelAccident()">✅ I'm Safe — Cancel</button>
+        <button class="btn-sos" onclick="sendSOS()">🆘 Send SOS Now</button>
+      </div>
+    </div>
+    <div id="accident-sent" class="hidden">
+      <div class="accident-icon" style="animation:none">📱</div>
+      <div class="accident-title" style="color:var(--red)">Emergency Alert Sent!</div>
+      <div class="emergency-sent" style="margin:1rem 0">
+        <div class="icon">🚨</div>
+        <div class="msg">Emergency contacts notified</div>
+        <div class="sub" id="ec-notify-text">Mom (+91 98765 43210) and Priya (+91 98765 11111) have been alerted.<br/>Ambulance 108 has been called with your GPS location.</div>
+      </div>
+      <button onclick="closeAccident()" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:.85rem;color:var(--text);font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;margin-top:1rem">Close</button>
+    </div>
+    <div id="accident-cancelled" class="hidden" style="text-align:center">
+      <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+      <div class="accident-title" style="color:var(--green)">Glad You're Safe!</div>
+      <div style="color:var(--text3);margin-bottom:1.5rem;line-height:1.6">Emergency alert cancelled. Stay safe on the road!</div>
+      <button onclick="closeAccident()" style="width:100%;background:var(--green);border:none;border-radius:8px;padding:.85rem;color:#fff;font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer">Continue Ride</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REPORT PAGE ══════════ -->
+<div id="page-report" class="page">
+  <div class="report-page">
+    <div class="page-title">📢 Report a Hazard</div>
+    <div class="page-sub">Help the community by reporting unsafe areas. Your report improves AI predictions for everyone.</div>
+    <div class="report-types">
+      <div class="report-type selected" onclick="selectReportType(this,'accident')">
+        <div class="report-type-icon">💥</div>
+        <div class="report-type-label">Accident</div>
+      </div>
+      <div class="report-type" onclick="selectReportType(this,'pothole')">
+        <div class="report-type-icon">🕳️</div>
+        <div class="report-type-label">Pothole</div>
+      </div>
+      <div class="report-type" onclick="selectReportType(this,'unsafe')">
+        <div class="report-type-icon">⚠️</div>
+        <div class="report-type-label">Unsafe Area</div>
+      </div>
+    </div>
+    <div class="report-form">
+      <div class="form-group">
+        <label class="form-label">Location Description</label>
+        <input class="form-input" placeholder="e.g., NH-48, near Vandalur Zoo gate, Chennai" id="report-loc"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Severity</label>
+          <select class="form-input" id="report-sev">
+            <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time of Incident</label>
+          <input class="form-input" type="time" id="report-time" value="14:30"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" rows="3" placeholder="Describe what happened or what you saw..." id="report-desc" style="resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;margin-top:.75rem;padding:.85rem;background:var(--bg3);border-radius:8px;font-size:.85rem;color:var(--text3)">
+        <span style="font-size:1.1rem">📍</span>
+        <div>Your GPS location will be attached automatically (Sriperumbudur, TN — 12.9716°N, 79.9406°E)</div>
+      </div>
+      <button class="submit-report-btn" onclick="submitReport()">📤 Submit Report to SafeRoute AI Database</button>
+    </div>
+    <div style="margin-top:2rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem">
+      <div style="font-weight:700;margin-bottom:1rem">📌 Recent Community Reports</div>
+      <div id="community-reports" style="display:flex;flex-direction:column;gap:.65rem">
+        <div style="display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;background:var(--bg3);border-radius:8px;border-left:3px solid var(--red)">
+          <span>💥</span><div><div style="font-size:.88rem;font-weight:600">Accident — NH-48 Vandalur Junction</div><div style="font-size:.75rem;color:var(--text3)">2 min ago · Critical · Verified by 3 users</div></div>
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;background:var(--bg3);border-radius:8px;border-left:3px solid var(--yellow)">
+          <span>🕳️</span><div><div style="font-size:.88rem;font-weight:600">Large Pothole — Poonamallee High Road, km 14</div><div style="font-size:.75rem;color:var(--text3)">18 min ago · High · Verified by 7 users</div></div>
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;background:var(--bg3);border-radius:8px;border-left:3px solid var(--yellow)">
+          <span>⚠️</span><div><div style="font-size:.88rem;font-weight:600">Poor Visibility — Chembarambakkam Lake Road</div><div style="font-size:.75rem;color:var(--text3)">45 min ago · Medium · Fog alert issued</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HISTORY PAGE ══════════ -->
+<div id="page-history" class="page">
+  <div class="history-page">
+    <div class="page-title">🗓️ Trip History</div>
+    <div class="page-sub">Your past routes and safety statistics</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;text-align:center">
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--green)" id="hist-total">24</div>
+        <div style="font-size:.75rem;color:var(--text3);margin-top:.2rem">Total Trips</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;text-align:center">
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--blue)" id="hist-km">487 km</div>
+        <div style="font-size:.75rem;color:var(--text3);margin-top:.2rem">Distance Covered</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;text-align:center">
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--green)" id="hist-safe-pct">89%</div>
+        <div style="font-size:.75rem;color:var(--text3);margin-top:.2rem">Safe Routes Chosen</div>
+      </div>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="history-item">
+        <div>
+          <div class="history-route">Sriperumbudur → Chennai Central</div>
+          <div class="history-date">Today, 10:30 AM</div>
+          <div class="history-tags"><span class="h-tag safe">Safe Route</span><span class="h-tag safe">Low Risk (14%)</span></div>
+        </div>
+        <div class="history-stats"><div class="h-dist" style="color:var(--green)">42.1 km</div><div class="h-time">52 min</div></div>
+      </div>
+      <div class="history-item">
+        <div>
+          <div class="history-route">Chennai → Guindy Industrial Estate</div>
+          <div class="history-date">Yesterday, 6:45 PM</div>
+          <div class="history-tags"><span class="h-tag medium">Medium Risk (41%)</span><span class="h-tag medium">Shortest Route</span></div>
+        </div>
+        <div class="history-stats"><div class="h-dist" style="color:var(--yellow)">18.4 km</div><div class="h-time">38 min</div></div>
+      </div>
+      <div class="history-item">
+        <div>
+          <div class="history-route">T. Nagar → Chennai Airport</div>
+          <div class="history-date">Jan 14, 8:00 AM</div>
+          <div class="history-tags"><span class="h-tag safe">Safe Route</span><span class="h-tag safe">Low Risk (22%)</span></div>
+        </div>
+        <div class="history-stats"><div class="h-dist" style="color:var(--green)">24.7 km</div><div class="h-time">45 min</div></div>
+      </div>
+      <div class="history-item">
+        <div>
+          <div class="history-route">Koyambedu → Marina Beach</div>
+          <div class="history-date">Jan 13, 11:30 PM</div>
+          <div class="history-tags"><span class="h-tag risky">Night Ride +15</span><span class="h-tag risky">High Risk (68%)</span></div>
+        </div>
+        <div class="history-stats"><div class="h-dist" style="color:var(--red)">12.3 km</div><div class="h-time">28 min</div></div>
+      </div>
+      <div class="history-item">
+        <div>
+          <div class="history-route">Sriperumbudur → Ambattur Industrial</div>
+          <div class="history-date">Jan 12, 9:15 AM</div>
+          <div class="history-tags"><span class="h-tag safe">Safe Route</span><span class="h-tag safe">Low Risk (19%)</span></div>
+        </div>
+        <div class="history-stats"><div class="h-dist" style="color:var(--green)">31.2 km</div><div class="h-time">44 min</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ INSIGHTS PAGE ══════════ -->
+<div id="page-insights" class="page">
+  <div class="insights-page">
+    <div class="page-title">📊 AI Safety Insights</div>
+    <div class="page-sub">Your personalized safety analytics powered by machine learning</div>
+    <div class="insights-grid">
+      <div class="insight-card">
+        <div class="insight-icon">🛡️</div>
+        <div class="insight-val" style="color:var(--green)">87</div>
+        <div class="insight-key">Safety Score</div>
+        <div class="insight-sub">Top 12% of users</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🚫</div>
+        <div class="insight-val" style="color:var(--blue)">12</div>
+        <div class="insight-key">Danger Zones Avoided</div>
+        <div class="insight-sub">This week</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">⏰</div>
+        <div class="insight-val" style="color:var(--red)">11 PM</div>
+        <div class="insight-key">Riskiest Travel Time</div>
+        <div class="insight-sub">Avoid night rides if possible</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🏆</div>
+        <div class="insight-val" style="color:var(--yellow)">89%</div>
+        <div class="insight-key">Safe Route Choice Rate</div>
+        <div class="insight-sub">Excellent decision making</div>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-title">📈 Weekly Risk Score by Day</div>
+      <div class="bar-chart">
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--green)" data-h="30"></div><div class="bar-label">Mon</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--yellow)" data-h="45"></div><div class="bar-label">Tue</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--green)" data-h="25"></div><div class="bar-label">Wed</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--red)" data-h="70"></div><div class="bar-label">Thu</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--yellow)" data-h="55"></div><div class="bar-label">Fri</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--red)" data-h="85"></div><div class="bar-label">Sat</div></div>
+        <div class="bar-wrap"><div class="bar" style="height:0%;background:var(--green)" data-h="20"></div><div class="bar-label">Sun</div></div>
+      </div>
+      <div style="margin-top:.75rem;display:flex;gap:1rem;font-size:.75rem;color:var(--text3)">
+        <span style="color:var(--green)">● Low (0–35)</span>
+        <span style="color:var(--yellow)">● Medium (35–60)</span>
+        <span style="color:var(--red)">● High (60+)</span>
+      </div>
+    </div>
+
+    <div class="risk-meter">
+      <div style="font-weight:700;margin-bottom:1.25rem">🔬 AI Risk Factor Analysis</div>
+      <div style="display:flex;flex-direction:column;gap:.85rem">
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:130px;font-size:.85rem;color:var(--text2)">Accident History</div>
+          <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px"><div class="risk-bar-fill" style="width:72%;background:var(--red);height:100%;border-radius:4px;transition:width .8s ease"></div></div>
+          <div style="width:40px;text-align:right;font-size:.82rem;font-family:var(--font-display);font-weight:700;color:var(--red)">72%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:130px;font-size:.85rem;color:var(--text2)">Weather (Rain)</div>
+          <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px"><div style="width:55%;background:var(--yellow);height:100%;border-radius:4px;transition:width .8s ease"></div></div>
+          <div style="width:40px;text-align:right;font-size:.82rem;font-family:var(--font-display);font-weight:700;color:var(--yellow)">55%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:130px;font-size:.85rem;color:var(--text2)">Traffic Density</div>
+          <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px"><div style="width:43%;background:var(--yellow);height:100%;border-radius:4px;transition:width .8s ease"></div></div>
+          <div style="width:40px;text-align:right;font-size:.82rem;font-family:var(--font-display);font-weight:700;color:var(--yellow)">43%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:130px;font-size:.85rem;color:var(--text2)">Time of Day</div>
+          <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px"><div style="width:28%;background:var(--green);height:100%;border-radius:4px;transition:width .8s ease"></div></div>
+          <div style="width:40px;text-align:right;font-size:.82rem;font-family:var(--font-display);font-weight:700;color:var(--green)">28%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:130px;font-size:.85rem;color:var(--text2)">Road Condition</div>
+          <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px"><div style="width:35%;background:var(--green);height:100%;border-radius:4px;transition:width .8s ease"></div></div>
+          <div style="width:40px;text-align:right;font-size:.82rem;font-family:var(--font-display);font-weight:700;color:var(--green)">35%</div>
+        </div>
+      </div>
+      <div style="margin-top:1.25rem;padding:.85rem;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:8px;font-size:.85rem;color:#4ade80;line-height:1.5" id="insights-ai-tip">
+        🤖 <strong>AI Recommendation:</strong> Avoid travel on weekends after 9 PM. Your risk score drops by 34% when using SafeRoute's recommended paths. Consider reducing NH-48 usage during monsoon season.
+      </div>
+      <!-- AI-powered personalized insight button -->
+      <button onclick="getAIInsight()" style="width:100%;margin-top:1rem;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:8px;padding:.85rem;color:var(--purple);font-family:var(--font-body);font-size:.92rem;font-weight:700;cursor:pointer;transition:all .2s" id="ai-insight-btn">✨ Generate Personalized AI Safety Report</button>
+      <div id="ai-insight-result" class="hidden" style="margin-top:1rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PROFILE PAGE ══════════ -->
+<div id="page-profile" class="page">
+  <div class="profile-page">
+    <div class="page-title">👤 My Profile</div>
+    <div class="page-sub">Your safety profile &amp; account settings</div>
+
+    <div class="profile-header">
+      <div class="profile-avatar-lg" id="profile-avatar">AR</div>
+      <div>
+        <div class="profile-name" id="profile-name">Arjun Rajan</div>
+        <div class="profile-meta" id="profile-email">arjun@example.com · Member since Jan 2025</div>
+        <div style="margin-top:.5rem;display:inline-flex;align-items:center;gap:.4rem;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:20px;padding:.2rem .75rem;font-size:.78rem;font-weight:700;color:var(--green)">
+          <span>⭐</span> SafeRoute Pro Member
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">📊 Lifetime Safety Stats</div>
+      <div class="profile-stat-row"><span>Total Trips</span><span class="profile-stat-val" id="p-trips">24</span></div>
+      <div class="profile-stat-row"><span>Total Distance</span><span class="profile-stat-val" id="p-dist">487 km</span></div>
+      <div class="profile-stat-row"><span>Danger Zones Avoided</span><span class="profile-stat-val">47</span></div>
+      <div class="profile-stat-row"><span>Overall Safety Score</span><span class="profile-stat-val">87/100</span></div>
+      <div class="profile-stat-row"><span>Safe Route Choice Rate</span><span class="profile-stat-val">89%</span></div>
+      <div class="profile-stat-row"><span>SOS Events</span><span class="profile-stat-val" style="color:var(--red)">0</span></div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">🚨 Emergency Contacts</div>
+      <div class="ec-item">
+        <div class="ec-icon">👩</div>
+        <div>
+          <div class="ec-name" id="ec1-name">Mom</div>
+          <div class="ec-number">+91 98765 43210</div>
+        </div>
+        <div style="margin-left:auto;font-size:.75rem;color:var(--green);font-weight:600">✓ Active</div>
+      </div>
+      <div class="ec-item">
+        <div class="ec-icon">👫</div>
+        <div>
+          <div class="ec-name">Priya</div>
+          <div class="ec-number">+91 98765 11111</div>
+        </div>
+        <div style="margin-left:auto;font-size:.75rem;color:var(--green);font-weight:600">✓ Active</div>
+      </div>
+      <div class="ec-item">
+        <div class="ec-icon">🏥</div>
+        <div>
+          <div class="ec-name">Ambulance (EMRI)</div>
+          <div class="ec-number">108 — Default Emergency</div>
+        </div>
+        <div style="margin-left:auto;font-size:.75rem;color:var(--green);font-weight:600">✓ Active</div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">⚙️ Preferences</div>
+      <div style="display:flex;flex-direction:column;gap:.85rem">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:.9rem">Voice Alerts</span>
+          <label style="position:relative;display:inline-block;width:44px;height:24px">
+            <input type="checkbox" checked id="pref-voice" style="opacity:0;width:0;height:0" onchange="savePref()">
+            <span style="position:absolute;cursor:pointer;inset:0;background:var(--green);border-radius:24px;transition:.3s" id="toggle-voice"></span>
+            <span style="position:absolute;content:'';height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;transform:translateX(20px)"></span>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:.9rem">Default to Safe Route</span>
+          <label style="position:relative;display:inline-block;width:44px;height:24px">
+            <input type="checkbox" checked id="pref-saferoute" style="opacity:0;width:0;height:0">
+            <span style="position:absolute;cursor:pointer;inset:0;background:var(--green);border-radius:24px;transition:.3s"></span>
+            <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;transform:translateX(20px)"></span>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:.9rem">Night Ride Warning</span>
+          <label style="position:relative;display:inline-block;width:44px;height:24px">
+            <input type="checkbox" checked id="pref-night" style="opacity:0;width:0;height:0">
+            <span style="position:absolute;cursor:pointer;inset:0;background:var(--green);border-radius:24px;transition:.3s"></span>
+            <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s;transform:translateX(20px)"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="logout()" style="width:100%;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:.85rem;color:var(--red);font-family:var(--font-body);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.5rem">🚪 Sign Out</button>
+  </div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="success-toast" id="toast">✅ Report submitted! Thank you for helping the community.</div>
+
+<script>
+// ─── STATE ───
+let currentUser = null;
+let accidentTimer = null;
+let accidentCount = 30;
+let selectedReportType = 'accident';
+let navAnimFrame = null;
+let carProgress = 0;
+let tripCount = 24;
+let totalKm = 487;
+let sessionTrips = [];
+
+// Car path waypoints for navigation animation
+const carPath = [
+  {x:60,y:380},{x:60,y:190},{x:340,y:190},{x:340,y:95},{x:520,y:95},{x:720,y:95},{x:720,y:30}
+];
+let carWaypointIdx = 0;
+let carLerpT = 0;
+
+// ─── PAGE ROUTING ───
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) { page.classList.add('active'); window.scrollTo(0,0); }
+  if (id === 'insights') animateBars();
+  if (id === 'navigation') startCarAnimation();
+  else stopCarAnimation();
+}
+
+function scrollToFeatures() {
+  if (!document.getElementById('page-landing').classList.contains('active')) showPage('landing');
+  setTimeout(() => document.getElementById('features-section').scrollIntoView({behavior:'smooth'}), 100);
+}
+
+// ─── AUTH ───
+function doLogin() {
+  const email = document.getElementById('login-email').value || 'arjun@example.com';
+  currentUser = { name: 'Arjun Rajan', initials: 'AR', email };
+  activateAuth();
+  showPage('dashboard');
+}
+
+function doSignup() {
+  const name = document.getElementById('su-name').value.trim() || 'Arjun Rajan';
+  const email = document.getElementById('su-email').value.trim() || 'arjun@example.com';
+  const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  currentUser = { name, initials, email };
+  activateAuth();
+  // Update profile
+  document.getElementById('profile-name').textContent = name;
+  document.getElementById('profile-email').textContent = email + ' · Member since ' + new Date().toLocaleDateString('en-IN', {month:'long',year:'numeric'});
+  document.getElementById('profile-avatar').textContent = initials;
+  showPage('dashboard');
+}
+
+function activateAuth() {
+  document.getElementById('nav-public').classList.add('hidden');
+  document.getElementById('nav-auth').classList.remove('hidden');
+  document.getElementById('nav-avatar').textContent = currentUser.initials;
+  document.getElementById('mobile-nav').classList.remove('hidden');
+  document.getElementById('ai-chat-btn').classList.remove('hidden');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('nav-public').classList.remove('hidden');
+  document.getElementById('nav-auth').classList.add('hidden');
+  document.getElementById('mobile-nav').classList.add('hidden');
+  document.getElementById('ai-chat-btn').classList.add('hidden');
+  document.getElementById('ai-chat-panel').classList.remove('open');
+  showPage('landing');
+}
+
+// ─── RIDE FLOW ───
+function openRideFlow() {
+  document.getElementById('ride-flow').classList.remove('hidden');
+  document.getElementById('step1').classList.remove('hidden');
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('ai-route-response').classList.add('hidden');
+  document.getElementById('ride-step-title').textContent = 'Step 1: Where to?';
+  updateStepDots(1);
+}
+
+function closeRideFlow() {
+  document.getElementById('ride-flow').classList.add('hidden');
+}
+
+function setDest(el) {
+  document.getElementById('dest-input').value = el.textContent;
+}
+
+function updateStepDots(step) {
+  ['sd1','sd2','sd3'].forEach((id,i) => {
+    const dot = document.getElementById(id);
+    dot.className = 'step-dot' + (i+1 < step ? ' done' : '') + (i+1 === step ? ' active' : '');
+  });
+}
+
+const analyzeMsgs = [
+  'Fetching accident history data...',
+  'Checking live weather — Rain detected (+20 risk)...',
+  'Analyzing traffic density on route...',
+  'Running AI risk scoring model...',
+  'Comparing 3 route options...',
+  'Generating safety recommendations...'
+];
+
+async function analyzeRoute() {
+  const dest = document.getElementById('dest-input').value.trim() || 'Chennai Central';
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.remove('hidden');
+  document.getElementById('ride-step-title').textContent = 'Step 2: AI Analyzing...';
+  updateStepDots(2);
+
+  let msgIdx = 0;
+  const msgEl = document.getElementById('analyze-msg');
+  const msgInterval = setInterval(() => {
+    if(msgIdx < analyzeMsgs.length) { msgEl.textContent = analyzeMsgs[msgIdx++]; }
+    else clearInterval(msgInterval);
+  }, 480);
+
+  // Call AI API in parallel
+  try {
+    const aiText = await callRouteAI(dest);
+    await new Promise(r => setTimeout(r, 2900));
+    clearInterval(msgInterval);
+    
+    // Show AI response with typewriter
+    document.getElementById('ai-route-response').classList.remove('hidden');
+    await typewriterEffect('ai-route-text', aiText);
+    
+    await new Promise(r => setTimeout(r, 800));
+  } catch(e) {
+    await new Promise(r => setTimeout(r, 3200));
+  }
+
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.remove('hidden');
+  document.getElementById('ride-step-title').textContent = 'Step 3: Choose Your Route';
+  document.getElementById('dest-display').textContent = dest;
+  updateStepDots(3);
+}
+
+async function callRouteAI(destination) {
+  const hour = new Date().getHours();
+  const timeCtx = hour >= 22 || hour < 5 ? 'late night (high risk)' : hour >= 17 ? 'evening rush hour' : hour >= 6 && hour <= 9 ? 'morning rush hour' : 'daytime';
+  const prompt = `You are SafeRoute AI, an intelligent road safety assistant for routes in Tamil Nadu, India. A rider in Sriperumbudur wants to travel to ${destination}. Current conditions: Light rain, ${timeCtx}. In 2-3 sentences, give a quick safety briefing about this route — mention specific risks like NH-48 accident clusters, rain hazards, and suggest whether to take the bypass. Be specific to Tamil Nadu roads. Keep it under 60 words.`;
+  
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 150,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await response.json();
+  return data.content?.[0]?.text || "Route analysis complete. Safest path identified via Poonamallee bypass.";
+}
+
+async function typewriterEffect(elementId, text) {
+  const el = document.getElementById(elementId);
+  el.innerHTML = '';
+  const cursor = '<span class="typing-cursor"></span>';
+  for (let i = 0; i < text.length; i++) {
+    el.innerHTML = text.slice(0, i+1) + cursor;
+    await new Promise(r => setTimeout(r, 22));
+  }
+  el.innerHTML = text;
+}
+
+function selectRoute(type) {
+  const dest = document.getElementById('dest-input') ? document.getElementById('dest-input').value || 'Chennai Central' : 'Chennai Central';
+  document.getElementById('nav-dest').textContent = dest;
+  
+  const configs = {
+    safe: { eta:'52 min', dist:'42.1 km', risk:'14%', riskColor:'var(--green)', banner:'rgba(34,197,94,0.1)', bannerBorder:'rgba(34,197,94,0.25)', label:'Navigating — Safest Route', labelColor:'var(--green)', icon:'🟢' },
+    short: { eta:'38 min', dist:'31.8 km', risk:'41%', riskColor:'var(--yellow)', banner:'rgba(59,130,246,0.1)', bannerBorder:'rgba(59,130,246,0.25)', label:'Navigating — Shortest Route', labelColor:'var(--blue)', icon:'🔵' },
+    risky: { eta:'44 min', dist:'38.4 km', risk:'73%', riskColor:'var(--red)', banner:'rgba(239,68,68,0.1)', bannerBorder:'rgba(239,68,68,0.25)', label:'Navigating — Risky Route', labelColor:'var(--red)', icon:'🔴' }
+  };
+  const c = configs[type];
+  document.getElementById('nav-eta').textContent = c.eta;
+  document.getElementById('nav-dist').textContent = c.dist;
+  document.getElementById('nav-risk').textContent = c.risk;
+  document.getElementById('nav-risk').style.color = c.riskColor;
+  const banner = document.getElementById('nav-route-banner');
+  banner.style.background = c.banner;
+  banner.style.borderColor = c.bannerBorder;
+  banner.querySelector('span').textContent = c.icon;
+  const bannerTitle = banner.querySelector('div div:first-child');
+  bannerTitle.textContent = c.label;
+  bannerTitle.style.color = c.labelColor;
+  
+  closeRideFlow();
+  showPage('navigation');
+  
+  setTimeout(() => {
+    const msgs = {
+      safe: 'Safe route selected. AI co-pilot is guiding you. Stay alert for wet roads ahead.',
+      short: 'Shortest route selected. Moderate risk detected. Slow down at Koyambedu junction.',
+      risky: 'Warning! This route has high risk. Accident zone detected on NH-48. Drive with extreme caution.'
+    };
+    const voiceEl = document.getElementById('voice-msg');
+    voiceEl.style.opacity = '0';
+    setTimeout(() => { voiceEl.textContent = '🎤 "' + msgs[type] + '"'; voiceEl.style.opacity = '1'; }, 200);
+    if(window.speechSynthesis) {
+      const utt = new SpeechSynthesisUtterance(msgs[type]);
+      utt.rate = 0.9; utt.lang = 'en-IN';
+      speechSynthesis.speak(utt);
+    }
+  }, 600);
+}
+
+function endRide() {
+  // Save trip to history
+  const dest = document.getElementById('nav-dest').textContent;
+  const dist = document.getElementById('nav-dist').textContent;
+  const eta = document.getElementById('nav-eta').textContent;
+  const risk = document.getElementById('nav-risk').textContent;
+  const riskNum = parseInt(risk);
+  
+  tripCount++;
+  const list = document.getElementById('history-list');
+  const riskClass = riskNum < 30 ? 'safe' : riskNum < 60 ? 'medium' : 'risky';
+  const riskLabel = riskNum < 30 ? 'Safe Route' : riskNum < 60 ? 'Medium Route' : 'Risky Route';
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'}) + ' Today';
+  
+  const newItem = document.createElement('div');
+  newItem.className = 'history-item';
+  newItem.style.animation = 'fadeIn .4s ease';
+  newItem.innerHTML = `
+    <div>
+      <div class="history-route">Sriperumbudur → ${dest}</div>
+      <div class="history-date">${timeStr}</div>
+      <div class="history-tags"><span class="h-tag ${riskClass}">${riskLabel}</span><span class="h-tag ${riskClass}">Risk (${risk})</span></div>
+    </div>
+    <div class="history-stats"><div class="h-dist" style="color:var(--${riskClass === 'safe' ? 'green' : riskClass === 'medium' ? 'yellow' : 'red'})">${dist}</div><div class="h-time">${eta}</div></div>
+  `;
+  list.insertBefore(newItem, list.firstChild);
+  
+  document.getElementById('hist-total').textContent = tripCount;
+  document.getElementById('dash-zones').textContent = (12 + sessionTrips.length) + ' this week';
+  sessionTrips.push({dest, dist, eta, risk});
+  
+  stopCarAnimation();
+  showPage('history');
+}
+
+// ─── ANIMATED CAR ───
+function startCarAnimation() {
+  carWaypointIdx = 0; carLerpT = 0;
+  animateCar();
+}
+
+function stopCarAnimation() {
+  if (navAnimFrame) { cancelAnimationFrame(navAnimFrame); navAnimFrame = null; }
+}
+
+function animateCar() {
+  const car = document.getElementById('car-dot');
+  if (!car) return;
+  
+  if (carWaypointIdx >= carPath.length - 1) {
+    carWaypointIdx = 0; carLerpT = 0;
+  }
+  
+  const from = carPath[carWaypointIdx];
+  const to = carPath[carWaypointIdx + 1];
+  carLerpT += 0.004;
+  
+  if (carLerpT >= 1) { carLerpT = 0; carWaypointIdx++; }
+  if (carWaypointIdx >= carPath.length - 1) { carWaypointIdx = 0; }
+  
+  const x = from.x + (to.x - from.x) * carLerpT;
+  const y = from.y + (to.y - from.y) * carLerpT;
+  car.setAttribute('cx', x.toFixed(1));
+  car.setAttribute('cy', y.toFixed(1));
+  
+  navAnimFrame = requestAnimationFrame(animateCar);
+}
+
+// ─── ACCIDENT ───
+function openAccident() {
+  document.getElementById('accident-overlay').classList.remove('hidden');
+  document.getElementById('accident-detecting').classList.remove('hidden');
+  document.getElementById('accident-sent').classList.add('hidden');
+  document.getElementById('accident-cancelled').classList.add('hidden');
+  accidentCount = 30;
+  document.getElementById('countdown-num').textContent = 30;
+  
+  if(window.speechSynthesis) {
+    const utt = new SpeechSynthesisUtterance('Possible accident detected! Emergency alert will be sent in 30 seconds. Press cancel if you are safe.');
+    utt.lang = 'en-IN'; speechSynthesis.speak(utt);
+  }
+  
+  accidentTimer = setInterval(() => {
+    accidentCount--;
+    const el = document.getElementById('countdown-num');
+    if(el) el.textContent = accidentCount;
+    if(accidentCount <= 0) { clearInterval(accidentTimer); sendSOS(); }
+  }, 1000);
+}
+
+function cancelAccident() {
+  clearInterval(accidentTimer);
+  document.getElementById('accident-detecting').classList.add('hidden');
+  document.getElementById('accident-cancelled').classList.remove('hidden');
+  if(window.speechSynthesis) {
+    const utt = new SpeechSynthesisUtterance('Emergency cancelled. Glad you are safe!');
+    utt.lang = 'en-IN'; speechSynthesis.speak(utt);
+  }
+}
+
+function sendSOS() {
+  clearInterval(accidentTimer);
+  document.getElementById('accident-detecting').classList.add('hidden');
+  document.getElementById('accident-sent').classList.remove('hidden');
+  if(window.speechSynthesis) {
+    const utt = new SpeechSynthesisUtterance('Emergency alert sent to your contacts. Ambulance has been notified with your GPS location.');
+    utt.lang = 'en-IN'; speechSynthesis.speak(utt);
+  }
+}
+
+function closeAccident() {
+  clearInterval(accidentTimer);
+  document.getElementById('accident-overlay').classList.add('hidden');
+}
+
+// ─── REPORT ───
+function selectReportType(el, type) {
+  document.querySelectorAll('.report-type').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedReportType = type;
+}
+
+function submitReport() {
+  const loc = document.getElementById('report-loc').value;
+  if(!loc.trim()) { document.getElementById('report-loc').focus(); return; }
+  
+  const icons = {accident:'💥', pothole:'🕳️', unsafe:'⚠️'};
+  const colors = {accident:'var(--red)', pothole:'var(--yellow)', unsafe:'var(--yellow)'};
+  const sev = document.getElementById('report-sev').value;
+  
+  // Add to community reports
+  const reports = document.getElementById('community-reports');
+  const newReport = document.createElement('div');
+  newReport.style.cssText = 'display:flex;gap:.75rem;align-items:flex-start;padding:.75rem;background:var(--bg3);border-radius:8px;border-left:3px solid ' + colors[selectedReportType] + ';animation:slideUp .3s ease';
+  newReport.innerHTML = `<span>${icons[selectedReportType]}</span><div><div style="font-size:.88rem;font-weight:600">${selectedReportType.charAt(0).toUpperCase()+selectedReportType.slice(1)} — ${loc}</div><div style="font-size:.75rem;color:var(--text3)">Just now · ${sev} · Submitted by you</div></div>`;
+  reports.insertBefore(newReport, reports.firstChild);
+  
+  const toast = document.getElementById('toast');
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+  document.getElementById('report-loc').value = '';
+  document.getElementById('report-desc').value = '';
+}
+
+// ─── INSIGHTS ───
+function animateBars() {
+  setTimeout(() => {
+    document.querySelectorAll('.bar[data-h]').forEach(bar => {
+      bar.style.height = bar.getAttribute('data-h') + '%';
+    });
+  }, 100);
+}
+
+async function getAIInsight() {
+  const btn = document.getElementById('ai-insight-btn');
+  const result = document.getElementById('ai-insight-result');
+  btn.textContent = '⏳ Generating AI Safety Report...';
+  btn.disabled = true;
+  result.classList.remove('hidden');
+  result.innerHTML = '<div class="ai-response-box"><div class="ai-label">🤖 Personalized Safety Report</div><div id="insight-text"><span class="typing-cursor"></span></div></div>';
+  
+  try {
+    const userName = currentUser ? currentUser.name.split(' ')[0] : 'Driver';
+    const prompt = `You are SafeRoute AI. Generate a personalized safety report for ${userName}, a driver from Sriperumbudur, Tamil Nadu. Stats: 24 trips, 487km total, 89% safe route choice rate, safety score 87/100, top 12% of users, avoids 12 danger zones per week. Current risk: light rain. Write 3-4 concrete, specific tips for this driver to improve safety further. Be brief (under 100 words), friendly, and mention Tamil Nadu roads specifically.`;
+    
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 200,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.[0]?.text || "Great driving habits! Keep choosing safe routes and avoid NH-48 during peak hours.";
+    await typewriterEffect('insight-text', text);
+  } catch(e) {
+    document.getElementById('insight-text').textContent = "AI report generated. Your 89% safe route choice rate is exceptional. Focus on reducing night rides for further improvement.";
+  }
+  
+  btn.textContent = '✨ Regenerate AI Safety Report';
+  btn.disabled = false;
+}
+
+// ─── AI CHAT ASSISTANT ───
+function toggleAIChat() {
+  document.getElementById('ai-chat-panel').classList.toggle('open');
+  if (document.getElementById('ai-chat-panel').classList.contains('open')) {
+    document.getElementById('chat-input').focus();
+  }
+}
+
+async function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  
+  const messages = document.getElementById('chat-messages');
+  
+  // User message
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-msg user';
+  userMsg.textContent = msg;
+  messages.appendChild(userMsg);
+  
+  // Bot typing indicator
+  const botMsg = document.createElement('div');
+  botMsg.className = 'chat-msg bot';
+  botMsg.innerHTML = '<span class="typing-cursor"></span>';
+  messages.appendChild(botMsg);
+  messages.scrollTop = messages.scrollHeight;
+  
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 150,
+        system: "You are SafeRoute AI, a road safety assistant for Tamil Nadu, India. Answer questions about road safety, driving tips, accident prevention, and routes in Tamil Nadu concisely (under 60 words). Be helpful and specific to local conditions.",
+        messages: [{ role: "user", content: msg }]
+      })
+    });
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || "I'm here to help with road safety! Ask me about routes, safe driving tips, or hazards in Tamil Nadu.";
+    botMsg.innerHTML = '';
+    // Typewriter effect in chat
+    for (let i = 0; i < reply.length; i++) {
+      botMsg.innerHTML = reply.slice(0,i+1) + '<span class="typing-cursor"></span>';
+      await new Promise(r => setTimeout(r, 15));
+      messages.scrollTop = messages.scrollHeight;
+    }
+    botMsg.innerHTML = reply;
+  } catch(e) {
+    botMsg.textContent = "I'm here to help with road safety! Ask me about Tamil Nadu routes and driving tips.";
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// ─── VOICE CYCLING ───
+const voiceAlerts = [
+  '🎤 "Accident zone ahead, slow down!"',
+  '🎤 "Safe route active. Stay alert."',
+  '🎤 "Risk increasing due to rain. Reduce speed."',
+  '🎤 "Caution: Pothole reported 500m ahead."',
+  '🎤 "You\'ve avoided 3 danger zones today!"',
+  '🎤 "Night driving detected. Risk level elevated."',
+  '🎤 "Speed limit: 60 km/h on this stretch."',
+  '🎤 "Heavy vehicle zone — increase following distance."'
+];
+let voiceIdx = 0;
+setInterval(() => {
+  const el = document.getElementById('voice-msg');
+  if(el && document.getElementById('page-navigation').classList.contains('active')) {
+    voiceIdx = (voiceIdx + 1) % voiceAlerts.length;
+    el.style.opacity = '0';
+    setTimeout(() => { el.textContent = voiceAlerts[voiceIdx]; el.style.opacity = '1'; }, 300);
+  }
+}, 4500);
+
+// ─── MOBILE NAV INIT (hidden until logged in) ───
+document.getElementById('mobile-nav').classList.add('hidden');
+document.getElementById('ai-chat-btn').classList.add('hidden');
+
+// ─── ENTER KEY FOR CHAT ───
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if(e.key === 'Enter') sendChatMsg();
+});
+</script>
+</body>
+</html>
